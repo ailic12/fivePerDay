@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5 a Day</title>
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="description" content="Track how many fruits and vegetables you eat each day.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="5 a Day">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">5 a Day</h1>
+    <span id="streakBadge" class="badge" hidden></span>
+  </header>
+
+  <main>
+    <!-- TODAY -->
+    <section id="view-today" class="view active">
+      <div class="datenav">
+        <button id="prevDay" class="icon-btn" aria-label="Previous day">‹</button>
+        <button id="dateLabel" class="date-label"></button>
+        <input type="date" id="datePicker" class="sr-only" aria-label="Pick date">
+        <button id="nextDay" class="icon-btn" aria-label="Next day">›</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" class="ring">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+        </svg>
+        <div class="ring-text">
+          <div id="countText" class="count">0</div>
+          <div id="goalText" class="goal">of 5</div>
+        </div>
+      </div>
+      <p id="statusMsg" class="status"></p>
+
+      <form id="addForm" class="add-form" autocomplete="off">
+        <input id="itemInput" list="itemSuggestions" placeholder="Add a fruit or vegetable…" enterkeyhint="done" maxlength="60">
+        <datalist id="itemSuggestions"></datalist>
+        <button type="submit" class="primary">Add</button>
+      </form>
+
+      <h3 class="section-title">Quick add</h3>
+      <div id="quickChips" class="chips"></div>
+
+      <h3 class="section-title">Eaten <span id="dayCount" class="muted"></span></h3>
+      <ul id="itemList" class="item-list"></ul>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="view-calendar" class="view">
+      <div class="datenav">
+        <button id="prevMonth" class="icon-btn" aria-label="Previous month">‹</button>
+        <div id="monthLabel" class="date-label"></div>
+        <button id="nextMonth" class="icon-btn" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-head"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="calGrid" class="cal-grid"></div>
+      <div class="legend">
+        <span><i class="dot met"></i>Goal met</span>
+        <span><i class="dot partial"></i>Logged</span>
+        <span><i class="dot empty"></i>No entry</span>
+      </div>
+      <div id="monthSummary" class="card"></div>
+    </section>
+
+    <!-- STATS -->
+    <section id="view-stats" class="view">
+      <div class="datenav">
+        <button id="prevYear" class="icon-btn" aria-label="Previous year">‹</button>
+        <div id="yearLabel" class="date-label"></div>
+        <button id="nextYear" class="icon-btn" aria-label="Next year">›</button>
+      </div>
+      <div id="kpis" class="kpis"></div>
+      <h3 class="section-title">Monthly summary</h3>
+      <div class="table-wrap"><table id="summaryTable" class="summary"></table></div>
+      <h3 class="section-title">Most eaten</h3>
+      <ol id="topFoods" class="top-foods"></ol>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h3>Goals</h3>
+        <label class="row">Daily goal (portions)
+          <input type="number" id="setGoal" min="1" max="20" inputmode="numeric">
+        </label>
+        <label class="row">Monthly success target (%)
+          <input type="number" id="setTarget" min="1" max="100" inputmode="numeric">
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>Import</h3>
+        <p class="muted small">Import your existing "5 a day" Excel workbook. Sheets named after months (e.g. <code>March</code>, <code>March27</code>) are read; rows "Item 1…10" become the day's entries.</p>
+        <label class="row">Year for sheets without a year suffix
+          <input type="number" id="importYear" min="2000" max="2100" inputmode="numeric">
+        </label>
+        <label class="btn file-btn">Import Excel (.xlsx)
+          <input type="file" id="importXlsx" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </label>
+        <label class="btn file-btn">Restore backup (.json)
+          <input type="file" id="importJson" accept=".json,application/json" hidden>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>Backup &amp; export</h3>
+        <p class="muted small">Your data is stored only on this device. Make a backup now and then.</p>
+        <button id="exportJson" class="btn">Download backup (.json)</button>
+        <button id="exportCsv" class="btn">Export to CSV (Excel)</button>
+      </div>
+
+      <div class="card danger">
+        <h3>Danger zone</h3>
+        <button id="resetAll" class="btn danger-btn">Delete all data</button>
+      </div>
+      <p class="muted small center" id="versionInfo"></p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="today" class="active"><span>🥕</span>Today</button>
+    <button data-view="calendar"><span>📅</span>Calendar</button>
+    <button data-view="stats"><span>📊</span>Stats</button>
+    <button data-view="settings"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
